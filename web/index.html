@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WireFoot · KMS4-WF 无线按键设置与测试工具</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-alt: #f0f2f5;
+      --border: #d8dce3;
+      --border-soft: #e6e9ef;
+      --text: #1d1d1f;
+      --text-muted: #666c78;
+      --accent: #0071e3;
+      --accent-hover: #0062c4;
+      --accent-soft: #e8f2fc;
+      --ok: #1f9d55;
+      --ok-soft: #e8f7ee;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --danger: #d92d20;
+      --danger-soft: #feeceb;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Banner */
+    .banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      border: 1px solid #f5c26b;
+      background: var(--warn-soft);
+      color: #7c4a03;
+      font-size: 13px;
+    }
+    .banner.hidden { display: none; }
+    .banner strong { display: block; margin-bottom: 2px; }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .conn-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .status-pill.connected {
+      background: var(--ok-soft);
+      border-color: #b7e4c7;
+      color: #166534;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+    .status-pill.connected .status-dot { background: var(--ok); }
+    .device-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: #f3b5b0;
+      color: var(--danger);
+    }
+    .btn-danger:hover:not(:disabled) { background: #fbd5d2; }
+    .btn-recording {
+      background: #fef2f2;
+      border-color: var(--danger);
+      color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.14);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Main Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* Sidebar */
+    .sidebar { display: flex; flex-direction: column; gap: 14px; }
+    .switch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .switch-card {
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.12s;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 54px;
+    }
+    .switch-card:hover { border-color: #b7c4d6; background: #eef3f9; }
+    .switch-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.14);
+    }
+    .switch-card .sw-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .switch-card.active .sw-name { color: var(--accent); }
+    .switch-card .sw-badge {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+    .switch-card .sw-summary {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .mode-opt {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .mode-opt.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mode-desc {
+      margin: 8px 0 12px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .delay-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .delay-row.dimmed { opacity: 0.45; }
+    .delay-row input {
+      width: 96px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+    .delay-ms {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .profile-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .profile-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Main Tabs */
+    .main-card { padding: 0; overflow: hidden; }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 10px 14px 0;
+      border-bottom: 1px solid var(--border-soft);
+      background: #fafafa;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 9px 14px;
+      border: none;
+      background: transparent;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.12s, border-color 0.12s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+    .tab-panel { display: none; padding: 18px 20px 20px; }
+    .tab-panel.active { display: block; }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .panel-header h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hint-box {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .hint-box.warn {
+      background: var(--warn-soft);
+      border-color: #f3d28f;
+      color: #7c4a03;
+    }
+
+    /* Chips */
+    .selection-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .chip-group {
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      padding: 8px 10px;
+      min-height: 58px;
+    }
+    .chip-group-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .chip.mod {
+      background: var(--accent-soft);
+      border-color: #a9d0fa;
+      color: var(--accent);
+    }
+    .chip button {
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1;
+    }
+    .chip-empty { font-size: 12px; color: #9ca3af; }
+
+    /* Virtual Keyboard */
+    .keyboard-scroll {
+      overflow-x: auto;
+      padding: 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-soft);
+      background: #ebedf2;
+    }
+    .keyboard {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 820px;
+    }
+    .kb-row {
+      display: flex;
+      gap: 4px;
+      align-items: stretch;
+    }
+    .kb-gap {
+      flex: 0 0 auto;
+    }
+    .kb-key {
+      flex: 0 0 auto;
+      height: 36px;
+      border-radius: 6px;
+      border: 1px solid #c9ced8;
+      border-bottom-width: 2px;
+      background: #fff;
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 2px;
+      transition: background 0.08s, border-color 0.08s, color 0.08s;
+      user-select: none;
+    }
+    .kb-key:hover { background: #f2f7fd; border-color: #93bce8; }
+    .kb-key.selected {
+      background: var(--accent);
+      border-color: var(--accent-hover);
+      color: #fff;
+    }
+    .kb-key.mod-key { background: #f7f8fb; }
+    .kb-key.mod-key.selected {
+      background: #1d4ed8;
+      border-color: #1e40af;
+      color: #fff;
+    }
+    .kb-key .sub {
+      font-size: 9.5px;
+      opacity: 0.72;
+      line-height: 1;
+      margin-top: 1px;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .sub-card {
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      padding: 14px;
+    }
+    .sub-card h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .btn-toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .toggle-btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .toggle-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .field-row:last-child { margin-bottom: 0; }
+    .field-row label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      min-width: 66px;
+    }
+    .field-row select,
+    .field-row input[type="number"] {
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+    .field-row input[type="number"] { width: 92px; }
+    .norm-preview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    /* LED Cards */
+    .led-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .led-card {
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.12s;
+    }
+    .led-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.14);
+    }
+    .led-card strong { display: block; font-size: 14px; margin-bottom: 4px; }
+    .led-card span { font-size: 12px; color: var(--text-muted); }
+
+    /* Telemetry & Pairing */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .metric-card {
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-soft);
+      background: var(--bg);
+    }
+    .metric-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .metric-value {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .metric-unit { font-size: 15px; font-weight: 500; color: var(--text-muted); }
+    .signal-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: #dfe3ea;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+    .signal-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: #9ca3af;
+      transition: width 0.2s, background 0.2s;
+    }
+    .signal-tag {
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pair-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .pair-slot {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--surface);
+    }
+    .pair-slot .slot-title { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .pair-slot .slot-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13.5px;
+      font-weight: 600;
+      min-height: 20px;
+    }
+    .danger-zone {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #f3b5b0;
+      background: #fff7f6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .danger-zone h3 { margin: 0 0 2px; font-size: 13.5px; color: var(--danger); }
+    .danger-zone p { margin: 0; font-size: 12px; color: #7a271a; }
+
+    /* Log Drawer */
+    .log-card { padding: 0; overflow: hidden; }
+    .log-card summary {
+      padding: 12px 16px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      list-style: none;
+    }
+    .log-card summary::-webkit-details-marker { display: none; }
+    .log-body {
+      border-top: 1px solid var(--border-soft);
+      padding: 10px 14px 12px;
+      background: #14161a;
+      color: #d6deeb;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .log-line { padding: 2px 0; white-space: pre-wrap; word-break: break-all; }
+    .log-line.tx { color: #7cc4ff; }
+    .log-line.rx { color: #7fe3a8; }
+    .log-line.err { color: #ff8e86; }
+    .log-line.info { color: #b5becb; }
+    .log-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      padding: 6px 14px;
+      background: #1c1f26;
+      border-top: 1px solid #2b303a;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+      padding: 20px;
+    }
+    .modal h3 { margin: 0 0 8px; font-size: 16px; }
+    .modal p { margin: 0 0 14px; font-size: 13px; color: var(--text-muted); line-height: 1.55; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background: #1d1d1f;
+      color: #fff;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 1200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.ok { background: #166534; }
+    .toast.err { background: #b42318; }
+
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+      .switch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .selection-bar, .metrics-grid, .led-grid, .pair-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="envBanner" class="banner hidden" role="alert">
+      <div>
+        <strong id="envBannerTitle">当前浏览器环境不支持 WebHID</strong>
+        <span id="envBannerText">请运行 start-mac.command（macOS）或 start-win.bat（Windows），并在 Chrome / Edge 中打开 http://127.0.0.1:8765/。</span>
+      </div>
+    </div>
+
+    <header class="header">
+      <div class="brand">
+        <h1>WireFoot · 无线按键设置与测试工具</h1>
+        <p>WebHID 免驱跨平台版 · 支持 macOS / Windows · 合并按键设置、灯光控制、配对与信号电压测试</p>
+      </div>
+      <div class="conn-area">
+        <div>
+          <div id="statusPill" class="status-pill">
+            <span class="status-dot"></span>
+            <span id="statusText">未连接接收器</span>
+          </div>
+          <div id="deviceMeta" class="device-meta"></div>
+        </div>
+        <button id="btnConnect" class="btn btn-primary" type="button">连接接收器</button>
+        <button id="btnDisconnect" class="btn" type="button" disabled>断开连接</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <section class="card">
+          <h2 class="card-title">
+            <span>选择开关</span>
+            <span class="card-subtitle">当前：<strong id="activeSwitchLabel">开关 1</strong></span>
+          </h2>
+          <div id="switchGrid" class="switch-grid"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">触发模式与延时</h2>
+          <div id="modeGrid" class="mode-grid"></div>
+          <div id="modeDesc" class="mode-desc"></div>
+          <div id="delayRow" class="delay-row">
+            <label for="inputDelay">延时</label>
+            <input id="inputDelay" type="number" min="0" max="32767" step="1" value="0">
+            <span>×10ms</span>
+            <span id="delayMs" class="delay-ms">= 0 ms</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">
+            <span>本地配置方案</span>
+            <span class="card-subtitle">硬件只写</span>
+          </h2>
+          <p style="margin:0 0 10px;font-size:12px;color:var(--text-muted);">
+            接收器不支持读回已保存键值，本页自动保存在浏览器本地存储（localStorage）。
+          </p>
+          <div class="profile-actions">
+            <div class="profile-actions-row">
+              <button id="btnExportJson" class="btn btn-sm" type="button">导出 JSON</button>
+              <button id="btnImportJson" class="btn btn-sm" type="button">导入 JSON</button>
+              <input id="fileImportJson" type="file" accept="application/json,.json" hidden>
+            </div>
+            <button id="btnWriteAll" class="btn btn-primary btn-sm" type="button">批量写入全部已配置开关</button>
+          </div>
+        </section>
+      </aside>
+
+      <main class="card main-card">
+        <nav class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="keyboard" type="button" role="tab">普通键盘</button>
+          <button class="tab-btn" data-tab="mouse" type="button" role="tab">普通鼠标</button>
+          <button class="tab-btn" data-tab="multimedia" type="button" role="tab">多媒体键盘</button>
+          <button class="tab-btn" data-tab="abs_mouse" type="button" role="tab">绝对鼠标</button>
+          <button class="tab-btn" data-tab="led" type="button" role="tab">灯光控制</button>
+          <button class="tab-btn" data-tab="test" type="button" role="tab">配对与测试</button>
+        </nav>
+
+        <!-- Tab 1: Keyboard -->
+        <section id="tab-keyboard" class="tab-panel active" role="tabpanel">
+          <div class="panel-header">
+            <h2>普通键盘配置（<span class="js-sw-label">开关 1</span>）</h2>
+            <div class="panel-actions">
+              <button id="btnRecordKey" class="btn" type="button">录制按键</button>
+              <button id="btnClearKb" class="btn" type="button">清空</button>
+              <button id="btnWriteKb" class="btn btn-primary" type="button">写入当前开关</button>
+            </div>
+          </div>
+          <div class="hint-box">
+            macOS 对应关系：<strong>Win = ⌘ Command</strong>，<strong>Alt = ⌥ Option</strong>，<strong>Ctrl = ⌃ Control</strong>。最多支持同时按下 6 个普通按键 + 任意修饰键。
+          </div>
+          <div class="selection-bar">
+            <div class="chip-group">
+              <div class="chip-group-label"><span>功能修饰键</span><span id="modCount">0 个</span></div>
+              <div id="modChips" class="chip-list"></div>
+            </div>
+            <div class="chip-group">
+              <div class="chip-group-label"><span>普通按键（最多 6 个）</span><span id="keyCount">0 / 6</span></div>
+              <div id="keyChips" class="chip-list"></div>
+            </div>
+          </div>
+          <div class="keyboard-scroll">
+            <div id="virtualKeyboard" class="keyboard"></div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Relative Mouse -->
+        <section id="tab-mouse" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <h2>普通鼠标配置（<span class="js-sw-label">开关 1</span>）</h2>
+            <div class="panel-actions">
+              <button id="btnResetMouse" class="btn" type="button">重置</button>
+              <button id="btnWriteMouse" class="btn btn-primary" type="button">写入当前开关</button>
+            </div>
+          </div>
+          <div class="hint-box">
+            标准相对坐标鼠标，macOS 与 Windows 均免驱可用；位移与滚轮范围为 -127 ~ 127。
+          </div>
+          <div class="form-grid">
+            <div class="sub-card">
+              <h3>鼠标按键（可多选）</h3>
+              <div id="relMouseBtns" class="btn-toggle-group"></div>
+            </div>
+            <div class="sub-card">
+              <h3>相对位移</h3>
+              <div class="field-row">
+                <label for="relDx">水平移动</label>
+                <select id="relDxDir">
+                  <option value="1">右移</option>
+                  <option value="-1">左移</option>
+                </select>
+                <input id="relDx" type="number" min="0" max="127" value="0">
+                <span>像素</span>
+              </div>
+              <div class="field-row">
+                <label for="relDy">垂直移动</label>
+                <select id="relDyDir">
+                  <option value="-1">上移</option>
+                  <option value="1">下移</option>
+                </select>
+                <input id="relDy" type="number" min="0" max="127" value="0">
+                <span>像素</span>
+              </div>
+            </div>
+            <div class="sub-card">
+              <h3>滚轮滚动</h3>
+              <div class="field-row">
+                <label for="relWheel">滚轮</label>
+                <select id="relWheelDir">
+                  <option value="1">上滚</option>
+                  <option value="-1">下滚</option>
+                </select>
+                <input id="relWheel" type="number" min="0" max="127" value="0">
+                <span>格</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 3: Multimedia -->
+        <section id="tab-multimedia" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <h2>多媒体键盘配置（<span class="js-sw-label">开关 1</span>）</h2>
+            <div class="panel-actions">
+              <button id="btnClearMedia" class="btn" type="button">清空选择</button>
+              <button id="btnWriteMedia" class="btn btn-primary" type="button">写入当前开关</button>
+            </div>
+          </div>
+          <div class="hint-box warn">
+            兼容性提示：音频/播放控制（音量+、音量-、静音、播放/暂停、上一首/下一首）在 macOS 通常可直接使用；部分 Windows 专属系统键（如“我的电脑”、“资源管理器”、“最小化”）在 macOS 上无效。
+          </div>
+          <div class="field-row" style="margin-bottom:14px;">
+            <label for="mediaSubType" style="min-width:auto;font-weight:600;color:var(--text);">按键类型：</label>
+            <select id="mediaSubType">
+              <option value="2">媒体按键</option>
+              <option value="1">系统按键</option>
+            </select>
+          </div>
+          <div id="mediaSystemPanel" class="sub-card" style="display:none;">
+            <h3>系统电源控制（单选）</h3>
+            <div id="sysKeyGroup" class="btn-toggle-group"></div>
+            <p style="margin:10px 0 0;font-size:12px;color:var(--text-muted);">
+              唤醒键需系统开启 USB 唤醒功能，不支持关机状态开机；睡眠时任意键通常可唤醒。
+            </p>
+          </div>
+          <div id="mediaConsumerPanel" class="form-grid"></div>
+        </section>
+
+        <!-- Tab 4: Absolute Mouse -->
+        <section id="tab-abs_mouse" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <h2>绝对坐标鼠标配置（<span class="js-sw-label">开关 1</span>）</h2>
+            <div class="panel-actions">
+              <button id="btnReadScreen" class="btn" type="button">读取当前屏幕分辨率</button>
+              <button id="btnWriteAbsMouse" class="btn btn-primary" type="button">写入当前开关</button>
+            </div>
+          </div>
+          <div class="hint-box warn">
+            原版说明：绝对坐标鼠标功能仅支持 Windows 系统（macOS 对非触控板绝对鼠标 HID 支持不佳）；本工具已修复原版滚轮方向下拉框绑定错位的问题。
+          </div>
+          <div class="form-grid">
+            <div class="sub-card">
+              <h3>鼠标按键（可多选）</h3>
+              <div id="absMouseBtns" class="btn-toggle-group"></div>
+            </div>
+            <div class="sub-card">
+              <h3>屏幕分辨率与目标坐标</h3>
+              <div class="field-row">
+                <label>分辨率</label>
+                <input id="absW" type="number" min="1" max="16384" value="1920">
+                <span>×</span>
+                <input id="absH" type="number" min="1" max="16384" value="1080">
+              </div>
+              <div class="field-row">
+                <label>目标坐标</label>
+                <span>X</span>
+                <input id="absX" type="number" min="0" max="16384" value="100">
+                <span>Y</span>
+                <input id="absY" type="number" min="0" max="16384" value="100">
+              </div>
+              <div class="field-row">
+                <label>协议值</label>
+                <span id="absNormPreview" class="norm-preview">X=213, Y=379 (0..4095)</span>
+              </div>
+            </div>
+            <div class="sub-card">
+              <h3>滚轮滚动</h3>
+              <div class="field-row">
+                <label for="absWheel">滚轮</label>
+                <select id="absWheelDir">
+                  <option value="1">上滚</option>
+                  <option value="-1">下滚</option>
+                </select>
+                <input id="absWheel" type="number" min="0" max="127" value="0">
+                <span>格</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 5: LED -->
+        <section id="tab-led" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <h2>接收器灯光控制</h2>
+            <div class="panel-actions">
+              <button id="btnWriteLed" class="btn btn-primary" type="button">写入灯光设置</button>
+            </div>
+          </div>
+          <div class="hint-box">设置 USB 接收器 LED 指示灯工作方式（指令 <code>57 AB 55 [mode]</code>）。</div>
+          <div id="ledGrid" class="led-grid"></div>
+        </section>
+
+        <!-- Tab 6: Pairing & Test -->
+        <section id="tab-test" class="tab-panel" role="tabpanel">
+          <div class="panel-header">
+            <h2>配对与信号电压测试</h2>
+            <div class="panel-actions">
+              <button id="btnSignalTest" class="btn btn-primary" type="button">开始信号电压测试</button>
+              <button id="btnPairMode" class="btn" type="button">进入配对模式</button>
+            </div>
+          </div>
+          <div class="hint-box">
+            <strong>信号电压测试</strong>：点击后按一下无线按键，接收器会回传实时 RSSI（<code>0 ~ -100 dBm</code>，<code>-90 ~ -100 dBm</code> 为无法正常使用）和发射器电池电压（V）。<br>
+            <strong>配对</strong>：点击后接收器进入配对状态，此时单击发射器任意按键会显示发射器 ID；无需其他操作，等待 10 秒接收器重启即完成配对。
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">
+                <span>信号强度 (RSSI)</span>
+                <span id="rssiQuality" class="signal-tag">等待测试</span>
+              </div>
+              <div class="metric-value">
+                <span id="rssiVal">--</span>
+                <span class="metric-unit">dBm</span>
+              </div>
+              <div class="signal-bar"><div id="rssiBar" class="signal-fill"></div></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">
+                <span>电池电压</span>
+                <span id="voltNote" class="signal-tag">等待测试</span>
+              </div>
+              <div class="metric-value">
+                <span id="voltVal">--</span>
+                <span class="metric-unit">V</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <h3>已配对发射器 ID 槽位</h3>
+            <div class="pair-grid">
+              <div class="pair-slot">
+                <div class="slot-title">发射器 1 (槽位 0)</div>
+                <div id="pairSlot0" class="slot-id">-</div>
+              </div>
+              <div class="pair-slot">
+                <div class="slot-title">发射器 2 (槽位 1)</div>
+                <div id="pairSlot1" class="slot-id">-</div>
+              </div>
+              <div class="pair-slot">
+                <div class="slot-title">发射器 3 (槽位 2)</div>
+                <div id="pairSlot2" class="slot-id">-</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="danger-zone">
+            <div>
+              <h3>危险操作区</h3>
+              <p>恢复出厂设置会清空所有配对与按键设置；固件升级模式仅在刷写官方固件时使用。</p>
+            </div>
+            <div class="panel-actions">
+              <button id="btnFactoryReset" class="btn btn-danger" type="button">恢复出厂设置</button>
+              <button id="btnFwUpgrade" class="btn btn-danger" type="button">进入固件升级模式</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <details class="card log-card">
+      <summary>
+        <span>原始 HID 报文监视器（TX / RX）</span>
+        <span id="logCount" class="card-subtitle">0 条记录</span>
+      </summary>
+      <div class="log-toolbar">
+        <button id="btnClearLog" class="btn btn-sm" type="button" style="background:#262b36;border-color:#3a4150;color:#d6deeb;">清空日志</button>
+      </div>
+      <div id="logBody" class="log-body"></div>
+    </details>
+  </div>
+
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 id="modalTitle">确认操作</h3>
+      <p id="modalDesc"></p>
+      <div class="modal-actions">
+        <button id="modalCancel" class="btn" type="button">取消</button>
+        <button id="modalOk" class="btn btn-danger" type="button">确认执行</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./protocol.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Normalize text files automatically
+* text=auto
+
+# macOS launch scripts must keep LF endings or /bin/bash will fail on \r
+*.command text eol=lf
+*.sh text eol=lf
+
+# Windows batch file: keep CRLF
+*.bat text eol=crlf

@@ -1,0 +1,9 @@
+# 原版厂商软件（仅本地留作协议对照，不随仓库分发）
+# Original vendor executables (kept locally for protocol reference; not redistributed)
+KMS4-WF资料V1.0/
+
+# OS / editor / tool junk
+Thumbs.db
+Desktop.ini
+.DS_Store
+debug.log

@@ -1,5 +1,7 @@
 # WireFoot
 
+**Author: NMB**
+
 **WireFoot** is a driverless, install-free, cross-platform configuration and testing tool for the **KMS4-WF series wireless foot switches** (USB receiver `VID 0x24AE / PID 0x2013`). It replaces the vendor's Windows-only `.exe` utilities with a single static web page that runs on **macOS and Windows** through the browser's **WebHID API** — no drivers, no installation, no build step, zero third-party dependencies.
 
 **English** | [简体中文](README.zh-CN.md)

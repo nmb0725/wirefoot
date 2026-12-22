@@ -1,5 +1,7 @@
 # WireFoot
 
+**作者：NMB**
+
 **WireFoot** 是面向 **KMS4-WF 系列无线脚踏开关**（USB 接收器 `VID 0x24AE / PID 0x2013`）的免驱、免安装、跨平台按键设置与测试工具。它把厂商仅有的两个 Windows 版 `.exe` 工具重写为一个纯静态网页，基于浏览器 **WebHID API** 同时支持 **macOS 与 Windows**——无需驱动、无需安装、无需构建，零第三方依赖。
 
 [English](README.md) | **简体中文**

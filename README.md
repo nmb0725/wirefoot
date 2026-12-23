@@ -32,7 +32,7 @@ WireFoot re-implements the full protocol in plain JavaScript on top of WebHID, f
 6. **Pairing & testing**:
    - live RSSI (`dBm` + signal bars) and battery voltage;
    - pairing mode with 3 transmitter slots (`0/1/2`) showing 6-byte hex IDs;
-   - factory reset and firmware-upgrade mode behind double-confirmation dialogs.
+   - factory reset behind a double-confirmation dialog (firmware-upgrade mode is disabled to prevent accidental bricking).
 7. **Local profiles & packet monitor**:
    - 12 switch profiles auto-saved to `localStorage` (the hardware is write-only and cannot report saved configs back);
    - export/import JSON and one-click batch write of all configured switches;

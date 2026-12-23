@@ -452,8 +452,11 @@
   }
 
   function buildSystemPacket(op) {
-    if (!Number.isInteger(op) || op < 1 || op > 4) {
-      throw new RangeError('系统操作码必须为 1 到 4 的整数');
+    if (op === SYSTEM_OP.FIRMWARE_UPGRADE) {
+      throw new RangeError('固件升级模式（0x01）已禁用，避免无固件时误触');
+    }
+    if (!Number.isInteger(op) || op < 2 || op > 4) {
+      throw new RangeError('系统操作码必须为 2 到 4 的整数');
     }
     const buf = createPacket(CMD.SYSTEM);
     buf[3] = op;

@@ -28,7 +28,7 @@ tests/protocol.test.mjs
 - **WebHID 生命周期**：安全上下文检测、`requestDevice` 过滤匹配（`VID/PID/UsagePage/Usage`）、`getDevices()` 自动重连、`connect` / `disconnect` 热插拔监听、`inputreport` 事件分发。
 - **状态管理**：维护当前选中的开关（`1..12`）、共享触发模式与延时、各标签页草稿、LED 模式及 `profiles` 映射。
 - **物理按键录制**：使用捕获阶段 `keydown` 监听并阻止浏览器默认快捷键，通过 `BROWSER_CODE_TO_HID` 将 `KeyboardEvent.code` 转为 USB HID Usage ID 或修饰键掩码。
-- **防误触与可观测性**：恢复出厂设置与进入固件升级模式均通过二次确认弹窗触发；底部报文监视器保留最近 200 条 `TX ->` / `RX <-` 十六进制记录与解析摘要。
+- **防误触与可观测性**：恢复出厂设置通过二次确认弹窗触发，固件升级模式（`0x56 0x01`）已在 UI 与 `protocol.js` 双重禁用；底部报文监视器保留最近 200 条 `TX ->` / `RX <-` 十六进制记录与解析摘要。
 
 ### `web/index.html`
 - 单页响应式布局（左侧 12 开关网格 + 模式/延时 + 配置方案，右侧 6 标签页，底部可折叠报文监视器）。

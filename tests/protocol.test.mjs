@@ -131,7 +131,9 @@ assert.equal(uniqueUsages.size, 108, 'all 108 normal key usage codes must be uni
 assertBytes(P.buildLedPacket(0), [0x57, 0xAB, 0x55, 0x00], 'led-off');
 assertBytes(P.buildLedPacket(1), [0x57, 0xAB, 0x55, 0x01], 'led-on');
 assertBytes(P.buildLedPacket(2), [0x57, 0xAB, 0x55, 0x02], 'led-action');
-assertBytes(P.buildSystemPacket(P.SYSTEM_OP.FIRMWARE_UPGRADE), [0x57, 0xAB, 0x56, 0x01], 'sys-fw');
+assert.throws(() => P.buildSystemPacket(P.SYSTEM_OP.FIRMWARE_UPGRADE), RangeError);
+assert.throws(() => P.buildSystemPacket(0), RangeError);
+assert.throws(() => P.buildSystemPacket(5), RangeError);
 assertBytes(P.buildSystemPacket(P.SYSTEM_OP.FACTORY_RESET), [0x57, 0xAB, 0x56, 0x02], 'sys-reset');
 assertBytes(P.buildSystemPacket(P.SYSTEM_OP.PAIRING), [0x57, 0xAB, 0x56, 0x03], 'sys-pair');
 assertBytes(P.buildSystemPacket(P.SYSTEM_OP.SIGNAL_VOLTAGE_TEST), [0x57, 0xAB, 0x56, 0x04], 'sys-test');

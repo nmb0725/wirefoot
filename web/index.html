@@ -1056,11 +1056,11 @@
           <div class="danger-zone">
             <div>
               <h3>危险操作区</h3>
-              <p>恢复出厂设置会清空所有配对与按键设置；固件升级模式仅在刷写官方固件时使用。</p>
+              <p>恢复出厂设置会清空所有配对与按键设置；固件升级模式因无官方固件已禁用以防误触。</p>
             </div>
             <div class="panel-actions">
               <button id="btnFactoryReset" class="btn btn-danger" type="button">恢复出厂设置</button>
-              <button id="btnFwUpgrade" class="btn btn-danger" type="button">进入固件升级模式</button>
+              <button id="btnFwUpgrade" class="btn" type="button" disabled title="无官方固件，已禁用以防误触">固件升级模式（已禁用）</button>
             </div>
           </div>
         </section>

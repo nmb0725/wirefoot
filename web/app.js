@@ -799,16 +799,7 @@
       );
     });
 
-    $('btnFwUpgrade').addEventListener('click', () => {
-      openConfirm(
-        '警告：确认进入固件升级模式？',
-        '此操作将发送 57 AB 56 01，使接收器进入待升级状态（需配套官方升级软件刷写固件）。日常使用请勿触发！是否确认继续？',
-        async () => {
-          const ok = await sendPacket(P.buildSystemPacket(P.SYSTEM_OP.FIRMWARE_UPGRADE), '进入固件升级模式');
-          if (ok) showToast('已发送固件升级模式指令', 'ok');
-        }
-      );
-    });
+    // Firmware upgrade mode (0x56 0x01) is intentionally disabled to prevent accidental bricking without official firmware.
 
     // Modal
     $('modalCancel').addEventListener('click', closeConfirm);
